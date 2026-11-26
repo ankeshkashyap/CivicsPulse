@@ -19,7 +19,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     logger.info(f"Starting {settings.PROJECT_NAME} in '{settings.ENVIRONMENT}' environment")
     if settings.sync_database_url.startswith("sqlite"):
         from app.db.base import Base
-        import app.models  # noqa: F401
+        import app.models  # type: ignore # noqa: F401
         from app.db.session import engine
         Base.metadata.create_all(bind=engine)
     yield
