@@ -24,7 +24,11 @@ services:
       - key: DATABASE_URL
         value: sqlite:///./civicpulse_dev.db
       - key: EMAIL_PROVIDER
-        value: smtp
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: FROM_EMAIL
+        value: ankeshkashyap2222@gmail.com
       - key: SMTP_HOST
         value: smtp.gmail.com
       - key: SMTP_PORT

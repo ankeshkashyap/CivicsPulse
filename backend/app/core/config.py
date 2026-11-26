@@ -52,6 +52,8 @@ class Settings(BaseSettings):
 
     # Email / SMTP Configuration
     EMAIL_PROVIDER: str = "console"
+    BREVO_API_KEY: str | None = None
+    FROM_EMAIL: str | None = None  # Render / standard sender alias
     SMTP_HOST: str | None = None
     SMTP_PORT: int = 587
     SMTP_USERNAME: str | None = None
@@ -69,10 +71,13 @@ class Settings(BaseSettings):
         elif self.SMTP_USER and not self.SMTP_USERNAME:
             self.SMTP_USERNAME = self.SMTP_USER
 
-        if self.SMTP_FROM_EMAIL:
-            self.EMAIL_FROM = self.SMTP_FROM_EMAIL
-        elif self.EMAIL_FROM and not self.SMTP_FROM_EMAIL:
-            self.SMTP_FROM_EMAIL = self.EMAIL_FROM
+        effective_from = self.FROM_EMAIL or self.SMTP_FROM_EMAIL or self.EMAIL_FROM
+        if effective_from:
+            self.EMAIL_FROM = effective_from
+            if not self.SMTP_FROM_EMAIL:
+                self.SMTP_FROM_EMAIL = effective_from
+            if not self.FROM_EMAIL:
+                self.FROM_EMAIL = effective_from
         return self
 
     @property
@@ -81,7 +86,7 @@ class Settings(BaseSettings):
 
     @property
     def effective_smtp_from_email(self) -> str:
-        return self.SMTP_FROM_EMAIL or self.EMAIL_FROM
+        return self.FROM_EMAIL or self.SMTP_FROM_EMAIL or self.EMAIL_FROM
 
     CLOUDINARY_CLOUD_NAME: str | None = None
     CLOUDINARY_API_KEY: str | None = None
